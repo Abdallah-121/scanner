@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:seraj/features/booking/presentation/pages/my_bookings_page.dart';
 import 'package:seraj/features/booking/presentation/pages/scanner_schedule_page.dart';
 import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
 import 'package:seraj/features/scanner/domain/entities/scanner_entity.dart';
@@ -52,6 +53,11 @@ class AppRouter {
 
           return ScannerSchedulePage(scanner: scanner);
         },
+      ),
+      GoRoute(
+        path: MyBookingsPage.routePath,
+        name: MyBookingsPage.routeName,
+        builder: (context, state) => const MyBookingsPage(),
       ),
     ],
   );

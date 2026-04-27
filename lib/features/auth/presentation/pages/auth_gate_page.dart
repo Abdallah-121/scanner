@@ -5,7 +5,6 @@ import 'package:seraj/features/auth/presentation/cubit/auth_state.dart';
 import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
 
 import '../../../../app/di/injection.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_loader.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../cubit/auth_cubit.dart';

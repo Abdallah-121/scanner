@@ -19,7 +19,7 @@ class BookingsRepositoryImpl implements BookingsRepository {
   }
 
   @override
-  Future<void> createBooking({
+  Future<BookingEntity> createBooking({
     required String scannerId,
     required String scannerName,
     required String date,
@@ -33,5 +33,15 @@ class BookingsRepositoryImpl implements BookingsRepository {
       startTime: startTime,
       endTime: endTime,
     );
+  }
+
+  @override
+  Future<List<BookingEntity>> getMyBookings() {
+    return _remoteDataSource.getMyBookings();
+  }
+
+  @override
+  Future<BookingEntity> cancelBooking({required String bookingId}) {
+    return _remoteDataSource.cancelBooking(bookingId: bookingId);
   }
 }

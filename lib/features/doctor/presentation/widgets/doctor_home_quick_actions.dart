@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seraj/app/responsive/responsive_context_extension.dart';
+import 'package:seraj/features/booking/presentation/pages/my_bookings_page.dart';
 import 'package:seraj/features/scanner/presentation/pages/scanners_page.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -26,7 +27,7 @@ class DoctorHomeQuickActions extends StatelessWidget {
         subtitle: 'مشاهدة المواعيد الحالية والسابقة',
         icon: Icons.history_rounded,
         onTap: () {
-          // لاحقاً: context.go(MyBookingsPage.routePath);
+          context.go(MyBookingsPage.routePath);
         },
       ),
     ];

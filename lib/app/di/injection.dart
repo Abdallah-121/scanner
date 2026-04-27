@@ -4,9 +4,17 @@ import 'package:get_it/get_it.dart';
 import 'package:seraj/features/booking/data/datasources/bookings_remote_datasource.dart';
 import 'package:seraj/features/booking/data/repositories/bookings_repository_impl.dart';
 import 'package:seraj/features/booking/domain/repositories/bookings_repository.dart';
+import 'package:seraj/features/booking/domain/usecases/cancel_booking_usecase.dart';
 import 'package:seraj/features/booking/domain/usecases/create_booking_usecase.dart';
+import 'package:seraj/features/booking/domain/usecases/get_my_bookings_usecase.dart';
 import 'package:seraj/features/booking/domain/usecases/get_scanner_booked_slots_usecase.dart';
+import 'package:seraj/features/booking/presentation/cubit/my_bookings_cubit.dart';
 import 'package:seraj/features/booking/presentation/cubit/scanner_schedule_cubit.dart';
+import 'package:seraj/features/notifications/data/datasources/notifications_remote_datasource.dart';
+import 'package:seraj/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:seraj/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:seraj/features/notifications/domain/usecases/create_booking_cancelled_notification_usecase.dart';
+import 'package:seraj/features/notifications/domain/usecases/create_booking_created_notification_usecase.dart';
 import 'package:seraj/features/scanner/data/datasources/scanners_remote_datasource.dart';
 import 'package:seraj/features/scanner/data/repositories/scanners_repository_impl.dart';
 import 'package:seraj/features/scanner/domain/repositories/scanners_repository.dart';
@@ -74,16 +82,50 @@ Future<void> configureDependencies() async {
     () => BookingsRepositoryImpl(sl()),
   );
 
+  // Notifications Data Sources
+  sl.registerLazySingleton<NotificationsRemoteDataSource>(
+    () => NotificationsRemoteDataSourceImpl(firestore: sl()),
+  );
+
+  // Notifications Repositories
+  sl.registerLazySingleton<NotificationsRepository>(
+    () => NotificationsRepositoryImpl(sl()),
+  );
+
+  // Notifications UseCases
+  sl.registerLazySingleton(() => CreateBookingCreatedNotificationUseCase(sl()));
+
+  sl.registerLazySingleton(
+    () => CreateBookingCancelledNotificationUseCase(sl()),
+  );
+
   // Bookings UseCases
   sl.registerLazySingleton(() => GetScannerBookedSlotsUseCase(sl()));
 
-  sl.registerLazySingleton(() => CreateBookingUseCase(sl()));
-
+  sl.registerLazySingleton(
+    () => CreateBookingUseCase(
+      bookingsRepository: sl(),
+      createBookingCreatedNotificationUseCase: sl(),
+    ),
+  );
   // Bookings Cubit
   sl.registerFactory(
     () => ScannerScheduleCubit(
       getScannerBookedSlotsUseCase: sl(),
       createBookingUseCase: sl(),
     ),
+  );
+
+  sl.registerLazySingleton(() => GetMyBookingsUseCase(sl()));
+
+  sl.registerLazySingleton(
+    () => CancelBookingUseCase(
+      bookingsRepository: sl(),
+      createBookingCancelledNotificationUseCase: sl(),
+    ),
+  );
+  sl.registerFactory(
+    () =>
+        MyBookingsCubit(getMyBookingsUseCase: sl(), cancelBookingUseCase: sl()),
   );
 }

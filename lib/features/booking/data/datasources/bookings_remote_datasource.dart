@@ -10,13 +10,17 @@ abstract class BookingsRemoteDataSource {
     required String date,
   });
 
-  Future<void> createBooking({
+  Future<List<BookingModel>> getMyBookings();
+
+  Future<BookingModel> createBooking({
     required String scannerId,
     required String scannerName,
     required String date,
     required String startTime,
     required String endTime,
   });
+
+  Future<BookingModel> cancelBooking({required String bookingId});
 }
 
 class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
@@ -47,7 +51,7 @@ class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
   }
 
   @override
-  Future<void> createBooking({
+  Future<BookingModel> createBooking({
     required String scannerId,
     required String scannerName,
     required String date,
@@ -77,6 +81,20 @@ class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
         .collection(FirebaseCollections.bookings)
         .doc(bookingId);
 
+    final bookingData = {
+      'id': bookingId,
+      'scannerId': scannerId,
+      'scannerName': scannerName,
+      'doctorId': firebaseUser.uid,
+      'doctorName': doctorName,
+      'date': date,
+      'startTime': startTime,
+      'endTime': endTime,
+      'status': 'booked',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
     await _firestore.runTransaction((transaction) async {
       final currentDoc = await transaction.get(bookingRef);
 
@@ -88,20 +106,10 @@ class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
         }
       }
 
-      transaction.set(bookingRef, {
-        'id': bookingId,
-        'scannerId': scannerId,
-        'scannerName': scannerName,
-        'doctorId': firebaseUser.uid,
-        'doctorName': doctorName,
-        'date': date,
-        'startTime': startTime,
-        'endTime': endTime,
-        'status': 'booked',
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      transaction.set(bookingRef, bookingData);
     });
+
+    return BookingModel.fromMap(id: bookingId, map: bookingData);
   }
 
   String _buildBookingId({
@@ -111,5 +119,82 @@ class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
   }) {
     final safeTime = startTime.replaceAll(':', '-');
     return '${scannerId}_${date}_$safeTime';
+  }
+
+  @override
+  Future<List<BookingModel>> getMyBookings() async {
+    final firebaseUser = _firebaseAuth.currentUser;
+
+    if (firebaseUser == null) {
+      throw Exception('User is not authenticated.');
+    }
+
+    final snapshot = await _firestore
+        .collection(FirebaseCollections.bookings)
+        .where('doctorId', isEqualTo: firebaseUser.uid)
+        .get();
+
+    final bookings = snapshot.docs.map((doc) {
+      return BookingModel.fromMap(id: doc.id, map: doc.data());
+    }).toList();
+
+    bookings.sort((a, b) {
+      final first = '${a.date} ${a.startTime}';
+      final second = '${b.date} ${b.startTime}';
+      return second.compareTo(first);
+    });
+
+    return bookings;
+  }
+
+  @override
+  Future<BookingModel> cancelBooking({required String bookingId}) async {
+    final firebaseUser = _firebaseAuth.currentUser;
+
+    if (firebaseUser == null) {
+      throw Exception('User is not authenticated.');
+    }
+
+    final bookingRef = _firestore
+        .collection(FirebaseCollections.bookings)
+        .doc(bookingId);
+
+    late Map<String, dynamic> updatedBookingData;
+
+    await _firestore.runTransaction((transaction) async {
+      final bookingDoc = await transaction.get(bookingRef);
+
+      if (!bookingDoc.exists) {
+        throw Exception('Booking was not found.');
+      }
+
+      final data = bookingDoc.data();
+
+      if (data == null) {
+        throw Exception('Booking data is empty.');
+      }
+
+      final doctorId = data['doctorId'] as String? ?? '';
+
+      if (doctorId != firebaseUser.uid) {
+        throw Exception('You cannot cancel this booking.');
+      }
+
+      final status = data['status'] as String? ?? '';
+
+      if (status == 'cancelled') {
+        throw Exception('Booking is already cancelled.');
+      }
+
+      updatedBookingData = {...data, 'status': 'cancelled'};
+
+      transaction.update(bookingRef, {
+        'status': 'cancelled',
+        'cancelledAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    return BookingModel.fromMap(id: bookingId, map: updatedBookingData);
   }
 }

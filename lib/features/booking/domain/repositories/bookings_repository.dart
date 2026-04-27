@@ -6,11 +6,15 @@ abstract class BookingsRepository {
     required String date,
   });
 
-  Future<void> createBooking({
+  Future<BookingEntity> createBooking({
     required String scannerId,
     required String scannerName,
     required String date,
     required String startTime,
     required String endTime,
   });
+
+  Future<List<BookingEntity>> getMyBookings();
+
+  Future<BookingEntity> cancelBooking({required String bookingId});
 }
