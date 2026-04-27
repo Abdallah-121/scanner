@@ -1,6 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
+import 'package:seraj/features/booking/data/datasources/bookings_remote_datasource.dart';
+import 'package:seraj/features/booking/data/repositories/bookings_repository_impl.dart';
+import 'package:seraj/features/booking/domain/repositories/bookings_repository.dart';
+import 'package:seraj/features/booking/domain/usecases/create_booking_usecase.dart';
+import 'package:seraj/features/booking/domain/usecases/get_scanner_booked_slots_usecase.dart';
+import 'package:seraj/features/booking/presentation/cubit/scanner_schedule_cubit.dart';
+import 'package:seraj/features/scanner/data/datasources/scanners_remote_datasource.dart';
+import 'package:seraj/features/scanner/data/repositories/scanners_repository_impl.dart';
+import 'package:seraj/features/scanner/domain/repositories/scanners_repository.dart';
+import 'package:seraj/features/scanner/domain/usecases/get_active_scanners_usecase.dart';
+import 'package:seraj/features/scanner/presentation/cubit/scanners_cubit.dart';
 
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
@@ -34,6 +45,45 @@ Future<void> configureDependencies() async {
       loginUseCase: sl(),
       registerUseCase: sl(),
       logoutUseCase: sl(),
+    ),
+  );
+
+  // Scanners Data Sources
+  sl.registerLazySingleton<ScannersRemoteDataSource>(
+    () => ScannersRemoteDataSourceImpl(firestore: sl()),
+  );
+
+  // Scanners Repositories
+  sl.registerLazySingleton<ScannersRepository>(
+    () => ScannersRepositoryImpl(sl()),
+  );
+
+  // Scanners UseCases
+  sl.registerLazySingleton(() => GetActiveScannersUseCase(sl()));
+
+  // Scanners Cubit
+  sl.registerFactory(() => ScannersCubit(getActiveScannersUseCase: sl()));
+
+  // Bookings Data Sources
+  sl.registerLazySingleton<BookingsRemoteDataSource>(
+    () => BookingsRemoteDataSourceImpl(firestore: sl(), firebaseAuth: sl()),
+  );
+
+  // Bookings Repositories
+  sl.registerLazySingleton<BookingsRepository>(
+    () => BookingsRepositoryImpl(sl()),
+  );
+
+  // Bookings UseCases
+  sl.registerLazySingleton(() => GetScannerBookedSlotsUseCase(sl()));
+
+  sl.registerLazySingleton(() => CreateBookingUseCase(sl()));
+
+  // Bookings Cubit
+  sl.registerFactory(
+    () => ScannerScheduleCubit(
+      getScannerBookedSlotsUseCase: sl(),
+      createBookingUseCase: sl(),
     ),
   );
 }

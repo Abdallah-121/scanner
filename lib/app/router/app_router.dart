@@ -1,4 +1,8 @@
 import 'package:go_router/go_router.dart';
+import 'package:seraj/features/booking/presentation/pages/scanner_schedule_page.dart';
+import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
+import 'package:seraj/features/scanner/domain/entities/scanner_entity.dart';
+import 'package:seraj/features/scanner/presentation/pages/scanners_page.dart';
 
 import '../../features/auth/presentation/pages/auth_gate_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -30,11 +34,25 @@ class AppRouter {
       //   name: AdminHomePlaceholderPage.routeName,
       //   builder: (context, state) => const AdminHomePlaceholderPage(),
       // ),
-      // GoRoute(
-      //   path: DoctorHomePlaceholderPage.routePath,
-      //   name: DoctorHomePlaceholderPage.routeName,
-      //   builder: (context, state) => const DoctorHomePlaceholderPage(),
-      // ),
+      GoRoute(
+        path: DoctorHomePage.routePath,
+        name: DoctorHomePage.routeName,
+        builder: (context, state) => const DoctorHomePage(),
+      ),
+      GoRoute(
+        path: ScannersPage.routePath,
+        name: ScannersPage.routeName,
+        builder: (context, state) => const ScannersPage(),
+      ),
+      GoRoute(
+        path: ScannerSchedulePage.routePath,
+        name: ScannerSchedulePage.routeName,
+        builder: (context, state) {
+          final scanner = state.extra as ScannerEntity;
+
+          return ScannerSchedulePage(scanner: scanner);
+        },
+      ),
     ],
   );
 }

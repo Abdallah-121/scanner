@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seraj/features/auth/presentation/cubit/auth_state.dart';
+import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
 
 import '../../../../app/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -38,17 +39,17 @@ class _AuthGateView extends StatelessWidget {
             return;
           }
 
-          // if (state is AuthAuthenticated) {
-          //   if (state.user.isAdmin) {
-          //     context.go(AdminHomePlaceholderPage.routePath);
-          //     return;
-          //   }
+          if (state is AuthAuthenticated) {
+            if (state.user.isAdmin) {
+              //  context.go(AdminHomePlaceholderPage.routePath);
+              return;
+            }
 
-          //   if (state.user.isDoctor) {
-          //     context.go(DoctorHomePlaceholderPage.routePath);
-          //     return;
-          //   }
-          // }
+            if (state.user.isDoctor) {
+              context.go(DoctorHomePage.routePath);
+              return;
+            }
+          }
 
           if (state is AuthFailure) {
             context.go(LoginPage.routePath);

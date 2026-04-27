@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:seraj/app/responsive/responsive_context_extension.dart';
 import 'package:seraj/features/auth/presentation/cubit/auth_state.dart';
+import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
 
 import '../../../../core/feedback/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -61,7 +62,7 @@ class _RegisterFormState extends State<RegisterForm> {
         if (state is AuthAuthenticated) {
           AppSnackbar.showSuccess(context, message: 'تم إنشاء الحساب بنجاح');
 
-          // context.go(DoctorHomePlaceholderPage.routePath);
+          context.go(DoctorHomePage.routePath);
         }
       },
       builder: (context, state) {
