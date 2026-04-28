@@ -1,3 +1,5 @@
+import '../entities/app_notification_entity.dart';
+
 abstract class NotificationsRepository {
   Future<void> createBookingCreatedNotification({
     required String bookingId,
@@ -20,4 +22,8 @@ abstract class NotificationsRepository {
     required String startTime,
     required String endTime,
   });
+
+  Future<List<AppNotificationEntity>> getAdminNotifications();
+
+  Future<void> markNotificationAsRead({required String notificationId});
 }

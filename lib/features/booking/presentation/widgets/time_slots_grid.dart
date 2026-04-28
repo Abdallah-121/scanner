@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seraj/app/responsive/responsive_context_extension.dart';
 import 'package:seraj/features/booking/presentation/cubit/scanner_schedule_state.dart';
-import 'package:seraj/features/scanner/domain/entities/scanner_entity.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../scanner/domain/entities/scanner_entity.dart';
 import '../cubit/scanner_schedule_cubit.dart';
 import 'booking_confirmation_sheet.dart';
 import 'time_slot_card.dart';
@@ -18,8 +18,18 @@ class TimeSlotsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crossAxisCount = context
-        .responsiveValue(mobile: 2, tablet: 3, desktop: 4)
+        .responsiveValue(
+          mobile: context.screenWidth < 380 ? 1 : 2,
+          tablet: 3,
+          desktop: 4,
+        )
         .toInt();
+
+    final childAspectRatio = context.responsiveValue(
+      mobile: context.screenWidth < 380 ? 2.45 : 0.86,
+      tablet: 1.02,
+      desktop: 1.08,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,11 +60,7 @@ class TimeSlotsGrid extends StatelessWidget {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 14,
             mainAxisSpacing: 14,
-            childAspectRatio: context.responsiveValue(
-              mobile: 0.92,
-              tablet: 1.05,
-              desktop: 1.08,
-            ),
+            childAspectRatio: childAspectRatio,
           ),
           itemBuilder: (context, index) {
             final slot = state.slots[index];

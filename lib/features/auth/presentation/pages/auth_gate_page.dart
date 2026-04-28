@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:seraj/features/admin/presentation/pages/admin_home_page.dart';
 import 'package:seraj/features/auth/presentation/cubit/auth_state.dart';
 import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
 
@@ -40,7 +41,7 @@ class _AuthGateView extends StatelessWidget {
 
           if (state is AuthAuthenticated) {
             if (state.user.isAdmin) {
-              //  context.go(AdminHomePlaceholderPage.routePath);
+              context.go(AdminHomePage.routePath);
               return;
             }
 

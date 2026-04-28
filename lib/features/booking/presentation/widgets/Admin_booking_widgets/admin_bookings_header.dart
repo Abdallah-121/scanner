@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:seraj/app/responsive/responsive_context_extension.dart';
+import 'package:seraj/core/theme/app_colors.dart';
 
-import '../../../../core/theme/app_colors.dart';
-
-class ScannersHeader extends StatelessWidget {
-  const ScannersHeader({super.key});
+class AdminBookingsHeader extends StatelessWidget {
+  const AdminBookingsHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +23,7 @@ class ScannersHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(22),
           ),
           child: Icon(
-            Icons.document_scanner_outlined,
+            Icons.event_available_outlined,
             color: AppColors.primary,
             size: context.responsiveValue(mobile: 32, tablet: 36, desktop: 38),
           ),
@@ -35,7 +34,7 @@ class ScannersHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'اختر السكنر',
+                'حجوزات الأطباء',
                 style: TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 26,
@@ -45,7 +44,7 @@ class ScannersHeader extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'اختر الجهاز المناسب لعرض المواعيد المتاحة',
+                'تابع كل الحجوزات حسب اليوم، القادمة، السابقة أو الملغية',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: context.responsiveValue(

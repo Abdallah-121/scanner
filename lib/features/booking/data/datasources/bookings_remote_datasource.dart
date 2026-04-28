@@ -20,6 +20,8 @@ abstract class BookingsRemoteDataSource {
     required String endTime,
   });
 
+  Future<List<BookingModel>> getAllBookings();
+
   Future<BookingModel> cancelBooking({required String bookingId});
 }
 
@@ -48,6 +50,25 @@ class BookingsRemoteDataSourceImpl implements BookingsRemoteDataSource {
     return snapshot.docs.map((doc) {
       return BookingModel.fromMap(id: doc.id, map: doc.data());
     }).toList();
+  }
+
+  @override
+  Future<List<BookingModel>> getAllBookings() async {
+    final snapshot = await _firestore
+        .collection(FirebaseCollections.bookings)
+        .get();
+
+    final bookings = snapshot.docs.map((doc) {
+      return BookingModel.fromMap(id: doc.id, map: doc.data());
+    }).toList();
+
+    bookings.sort((a, b) {
+      final first = '${a.date} ${a.startTime}';
+      final second = '${b.date} ${b.startTime}';
+      return second.compareTo(first);
+    });
+
+    return bookings;
   }
 
   @override

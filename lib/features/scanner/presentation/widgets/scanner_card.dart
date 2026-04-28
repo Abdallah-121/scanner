@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../domain/entities/scanner_entity.dart';
 
 class ScannerCard extends StatelessWidget {
@@ -13,38 +12,58 @@ class ScannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(26),
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(28),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.circular(28),
         child: Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: AppShadows.soft,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: const Color(0xFFE7ECF5)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 22,
+                offset: const Offset(0, 12),
+              ),
+            ],
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 62,
-                height: 62,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: const Icon(
-                  Icons.document_scanner_outlined,
-                  color: AppColors.primary,
-                  size: 34,
+              const _ScannerCardTopRow(),
+              const SizedBox(height: 18),
+              Text(
+                scanner.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(child: _ScannerCardContent(scanner: scanner)),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColors.textMuted,
-                size: 18,
+              const SizedBox(height: 8),
+              Expanded(
+                child: Text(
+                  scanner.description.isEmpty
+                      ? 'هذا السكنر جاهز حالياً لاستقبال الحجوزات وعرض الأوقات المتاحة.'
+                      : scanner.description,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Row(
+                children: [_AvailableBadge(), Spacer(), _ArrowBubble()],
               ),
             ],
           ),
@@ -54,42 +73,44 @@ class ScannerCard extends StatelessWidget {
   }
 }
 
-class _ScannerCardContent extends StatelessWidget {
-  const _ScannerCardContent({required this.scanner});
-
-  final ScannerEntity scanner;
+class _ScannerCardTopRow extends StatelessWidget {
+  const _ScannerCardTopRow();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(
-          scanner.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
+        Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [Color(0xFFE0ECFF), Color(0xFFCFE2FF)],
+            ),
+          ),
+          child: const Icon(
+            Icons.document_scanner_rounded,
+            color: AppColors.primary,
+            size: 30,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          scanner.description.isEmpty
-              ? 'جاهز لاستقبال الحجوزات'
-              : scanner.description,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            height: 1.4,
+        const Spacer(),
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3F7FF),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: const Icon(
+            Icons.auto_awesome_rounded,
+            color: AppColors.primary,
+            size: 20,
           ),
         ),
-        const SizedBox(height: 10),
-        const _AvailableBadge(),
       ],
     );
   }
@@ -101,18 +122,46 @@ class _AvailableBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: AppColors.success.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: const Text(
-        'متاح',
-        style: TextStyle(
-          color: AppColors.success,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-        ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle_rounded, color: AppColors.success, size: 14),
+          SizedBox(width: 6),
+          Text(
+            'متاح الآن',
+            style: TextStyle(
+              color: AppColors.success,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArrowBubble extends StatelessWidget {
+  const _ArrowBubble();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.10),
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.arrow_forward_rounded,
+        color: AppColors.primary,
+        size: 20,
       ),
     );
   }

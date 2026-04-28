@@ -1,3 +1,4 @@
+import '../../domain/entities/app_notification_entity.dart';
 import '../../domain/repositories/notifications_repository.dart';
 import '../datasources/notifications_remote_datasource.dart';
 
@@ -49,6 +50,18 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
       date: date,
       startTime: startTime,
       endTime: endTime,
+    );
+  }
+
+  @override
+  Future<List<AppNotificationEntity>> getAdminNotifications() {
+    return _remoteDataSource.getAdminNotifications();
+  }
+
+  @override
+  Future<void> markNotificationAsRead({required String notificationId}) {
+    return _remoteDataSource.markNotificationAsRead(
+      notificationId: notificationId,
     );
   }
 }

@@ -1,8 +1,12 @@
 import 'package:go_router/go_router.dart';
+import 'package:seraj/features/admin/presentation/pages/admin_home_page.dart';
+import 'package:seraj/features/booking/presentation/pages/admin_bookings_page.dart';
 import 'package:seraj/features/booking/presentation/pages/my_bookings_page.dart';
 import 'package:seraj/features/booking/presentation/pages/scanner_schedule_page.dart';
 import 'package:seraj/features/doctor/presentation/pages/doctor_home_page.dart';
+import 'package:seraj/features/notifications/presentation/pages/admin_notifications_page.dart';
 import 'package:seraj/features/scanner/domain/entities/scanner_entity.dart';
+import 'package:seraj/features/scanner/presentation/pages/manage_scanners_page.dart';
 import 'package:seraj/features/scanner/presentation/pages/scanners_page.dart';
 
 import '../../features/auth/presentation/pages/auth_gate_page.dart';
@@ -30,11 +34,11 @@ class AppRouter {
         name: RegisterPage.routeName,
         builder: (context, state) => const RegisterPage(),
       ),
-      // GoRoute(
-      //   path: AdminHomePlaceholderPage.routePath,
-      //   name: AdminHomePlaceholderPage.routeName,
-      //   builder: (context, state) => const AdminHomePlaceholderPage(),
-      // ),
+      GoRoute(
+        path: AdminHomePage.routePath,
+        name: AdminHomePage.routeName,
+        builder: (context, state) => const AdminHomePage(),
+      ),
       GoRoute(
         path: DoctorHomePage.routePath,
         name: DoctorHomePage.routeName,
@@ -58,6 +62,21 @@ class AppRouter {
         path: MyBookingsPage.routePath,
         name: MyBookingsPage.routeName,
         builder: (context, state) => const MyBookingsPage(),
+      ),
+      GoRoute(
+        path: ManageScannersPage.routePath,
+        name: ManageScannersPage.routeName,
+        builder: (context, state) => const ManageScannersPage(),
+      ),
+      GoRoute(
+        path: AdminBookingsPage.routePath,
+        name: AdminBookingsPage.routeName,
+        builder: (context, state) => const AdminBookingsPage(),
+      ),
+      GoRoute(
+        path: AdminNotificationsPage.routePath,
+        name: AdminNotificationsPage.routeName,
+        builder: (context, state) => const AdminNotificationsPage(),
       ),
     ],
   );

@@ -16,5 +16,7 @@ abstract class BookingsRepository {
 
   Future<List<BookingEntity>> getMyBookings();
 
+  Future<List<BookingEntity>> getAllBookings();
+
   Future<BookingEntity> cancelBooking({required String bookingId});
 }

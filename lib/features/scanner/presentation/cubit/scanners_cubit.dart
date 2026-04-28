@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:seraj/features/scanner/presentation/cubit/scanners_state.dart';
 
@@ -22,8 +23,11 @@ class ScannersCubit extends Cubit<ScannersState> {
       }
 
       emit(ScannersLoaded(scanners));
-    } catch (error) {
-      emit(const ScannersFailure('تعذر تحميل السكنرات، حاول مرة أخرى'));
+    } catch (error, stackTrace) {
+      debugPrint('SCANNERS ERROR: $error');
+      debugPrint('SCANNERS STACKTRACE: $stackTrace');
+
+      emit(ScannersFailure(error.toString()));
     }
   }
 }

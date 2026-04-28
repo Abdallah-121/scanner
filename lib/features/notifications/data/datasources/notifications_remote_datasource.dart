@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../../core/firebase/firebase_collections.dart';
+import '../models/app_notification_model.dart';
 
 abstract class NotificationsRemoteDataSource {
   Future<void> createBookingCreatedNotification({
@@ -24,6 +25,10 @@ abstract class NotificationsRemoteDataSource {
     required String startTime,
     required String endTime,
   });
+
+  Future<List<AppNotificationModel>> getAdminNotifications();
+
+  Future<void> markNotificationAsRead({required String notificationId});
 }
 
 class NotificationsRemoteDataSourceImpl
@@ -102,5 +107,26 @@ class NotificationsRemoteDataSourceImpl
       'endTime': endTime,
       'createdAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  @override
+  Future<List<AppNotificationModel>> getAdminNotifications() async {
+    final snapshot = await _firestore
+        .collection(FirebaseCollections.notifications)
+        .where('targetRole', isEqualTo: 'admin')
+        .orderBy('createdAt', descending: true)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      return AppNotificationModel.fromMap(id: doc.id, map: doc.data());
+    }).toList();
+  }
+
+  @override
+  Future<void> markNotificationAsRead({required String notificationId}) {
+    return _firestore
+        .collection(FirebaseCollections.notifications)
+        .doc(notificationId)
+        .update({'isRead': true, 'readAt': FieldValue.serverTimestamp()});
   }
 }

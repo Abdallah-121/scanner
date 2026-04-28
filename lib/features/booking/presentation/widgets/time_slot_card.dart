@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:seraj/app/responsive/responsive_context_extension.dart';
 import 'package:seraj/features/booking/presentation/cubit/scanner_schedule_state.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -21,18 +22,43 @@ class TimeSlotCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBooked = slot.isBooked;
+    final isVerySmall = context.screenWidth < 380;
+
+    final padding = context.responsiveValue(
+      mobile: isVerySmall ? 14 : 15,
+      tablet: 16,
+      desktop: 18,
+    );
+
+    final clockSize = context.responsiveValue(
+      mobile: isVerySmall ? 54 : 62,
+      tablet: 70,
+      desktop: 74,
+    );
+
+    final startFontSize = context.responsiveValue(
+      mobile: isVerySmall ? 16 : 18,
+      tablet: 19,
+      desktop: 20,
+    );
+
+    final endFontSize = context.responsiveValue(
+      mobile: isVerySmall ? 11 : 12,
+      tablet: 12,
+      desktop: 13,
+    );
 
     return Material(
       color: isBooked ? AppColors.surfaceVariant : AppColors.surface,
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(26),
       child: InkWell(
         onTap: isLoading ? null : onTap,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(26),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(padding),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(26),
             boxShadow: isBooked ? null : AppShadows.soft,
             border: Border.all(
               color: isBooked
@@ -40,46 +66,163 @@ class TimeSlotCard extends StatelessWidget {
                   : AppColors.primary.withValues(alpha: 0.18),
             ),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _ClockFace(startTime: slot.startTime, isBooked: isBooked),
-              const SizedBox(height: 14),
-              Text(
-                _formatTimeLabel(slot.startTime),
-                style: TextStyle(
-                  color: isBooked ? AppColors.textMuted : AppColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'إلى ${_formatTimeLabel(slot.endTime)}',
-                style: TextStyle(
-                  color: isBooked
-                      ? AppColors.textMuted
-                      : AppColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (isLoading)
-                const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    color: AppColors.primary,
-                  ),
-                )
-              else
-                _SlotStatusBadge(isBooked: isBooked),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final useHorizontalLayout = constraints.maxWidth > 260;
+
+              if (useHorizontalLayout) {
+                return _HorizontalTimeSlotContent(
+                  slot: slot,
+                  isBooked: isBooked,
+                  isLoading: isLoading,
+                  clockSize: clockSize,
+                  startFontSize: startFontSize,
+                  endFontSize: endFontSize,
+                );
+              }
+
+              return _VerticalTimeSlotContent(
+                slot: slot,
+                isBooked: isBooked,
+                isLoading: isLoading,
+                clockSize: clockSize,
+                startFontSize: startFontSize,
+                endFontSize: endFontSize,
+              );
+            },
           ),
         ),
       ),
+    );
+  }
+}
+
+class _VerticalTimeSlotContent extends StatelessWidget {
+  const _VerticalTimeSlotContent({
+    required this.slot,
+    required this.isBooked,
+    required this.isLoading,
+    required this.clockSize,
+    required this.startFontSize,
+    required this.endFontSize,
+  });
+
+  final TimeSlotItem slot;
+  final bool isBooked;
+  final bool isLoading;
+  final double clockSize;
+  final double startFontSize;
+  final double endFontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _ClockFace(
+            startTime: slot.startTime,
+            isBooked: isBooked,
+            size: clockSize,
+          ),
+          const SizedBox(height: 12),
+          _TimeTexts(
+            slot: slot,
+            isBooked: isBooked,
+            startFontSize: startFontSize,
+            endFontSize: endFontSize,
+          ),
+          const SizedBox(height: 10),
+          _SlotBottomStatus(isBooked: isBooked, isLoading: isLoading),
+        ],
+      ),
+    );
+  }
+}
+
+class _HorizontalTimeSlotContent extends StatelessWidget {
+  const _HorizontalTimeSlotContent({
+    required this.slot,
+    required this.isBooked,
+    required this.isLoading,
+    required this.clockSize,
+    required this.startFontSize,
+    required this.endFontSize,
+  });
+
+  final TimeSlotItem slot;
+  final bool isBooked;
+  final bool isLoading;
+  final double clockSize;
+  final double startFontSize;
+  final double endFontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _ClockFace(
+          startTime: slot.startTime,
+          isBooked: isBooked,
+          size: clockSize,
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: _TimeTexts(
+            slot: slot,
+            isBooked: isBooked,
+            startFontSize: startFontSize,
+            endFontSize: endFontSize,
+          ),
+        ),
+        const SizedBox(width: 10),
+        _SlotBottomStatus(isBooked: isBooked, isLoading: isLoading),
+      ],
+    );
+  }
+}
+
+class _TimeTexts extends StatelessWidget {
+  const _TimeTexts({
+    required this.slot,
+    required this.isBooked,
+    required this.startFontSize,
+    required this.endFontSize,
+  });
+
+  final TimeSlotItem slot;
+  final bool isBooked;
+  final double startFontSize;
+  final double endFontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          _formatTimeLabel(slot.startTime),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: isBooked ? AppColors.textMuted : AppColors.textPrimary,
+            fontSize: startFontSize,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'إلى ${_formatTimeLabel(slot.endTime)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: isBooked ? AppColors.textMuted : AppColors.textSecondary,
+            fontSize: endFontSize,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 
@@ -92,11 +235,39 @@ class TimeSlotCard extends StatelessWidget {
   }
 }
 
+class _SlotBottomStatus extends StatelessWidget {
+  const _SlotBottomStatus({required this.isBooked, required this.isLoading});
+
+  final bool isBooked;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    if (isLoading) {
+      return const SizedBox(
+        width: 22,
+        height: 22,
+        child: CircularProgressIndicator(
+          strokeWidth: 2.4,
+          color: AppColors.primary,
+        ),
+      );
+    }
+
+    return _SlotStatusBadge(isBooked: isBooked);
+  }
+}
+
 class _ClockFace extends StatelessWidget {
-  const _ClockFace({required this.startTime, required this.isBooked});
+  const _ClockFace({
+    required this.startTime,
+    required this.isBooked,
+    required this.size,
+  });
 
   final String startTime;
   final bool isBooked;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -106,13 +277,13 @@ class _ClockFace extends StatelessWidget {
         isBooked: isBooked,
       ),
       child: SizedBox(
-        width: 72,
-        height: 72,
+        width: size,
+        height: size,
         child: Center(
           child: Icon(
             isBooked ? Icons.lock_outline_rounded : Icons.schedule_rounded,
             color: isBooked ? AppColors.textMuted : AppColors.primary,
-            size: 26,
+            size: size * 0.36,
           ),
         ),
       ),
@@ -150,7 +321,7 @@ class _ClockPainter extends CustomPainter {
 
     final handPaint = Paint()
       ..color = isBooked ? AppColors.textMuted : AppColors.primary
-      ..strokeWidth = 3.2
+      ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
 
     final handEnd = Offset(
@@ -162,7 +333,7 @@ class _ClockPainter extends CustomPainter {
 
     final minutePaint = Paint()
       ..color = isBooked ? AppColors.textMuted : AppColors.secondary
-      ..strokeWidth = 2.2
+      ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
 
     canvas.drawLine(
@@ -174,7 +345,7 @@ class _ClockPainter extends CustomPainter {
     final dotPaint = Paint()
       ..color = isBooked ? AppColors.textMuted : AppColors.primary;
 
-    canvas.drawCircle(center, 4, dotPaint);
+    canvas.drawCircle(center, 3.6, dotPaint);
   }
 
   @override
@@ -194,16 +365,17 @@ class _SlotStatusBadge extends StatelessWidget {
     final text = isBooked ? 'محجوز' : 'متاح';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         text,
+        maxLines: 1,
         style: TextStyle(
           color: color,
-          fontSize: 12,
+          fontSize: context.screenWidth < 380 ? 11 : 12,
           fontWeight: FontWeight.w900,
         ),
       ),

@@ -44,4 +44,9 @@ class BookingsRepositoryImpl implements BookingsRepository {
   Future<BookingEntity> cancelBooking({required String bookingId}) {
     return _remoteDataSource.cancelBooking(bookingId: bookingId);
   }
+
+  @override
+  Future<List<BookingEntity>> getAllBookings() {
+    return _remoteDataSource.getAllBookings();
+  }
 }

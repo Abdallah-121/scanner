@@ -13,46 +13,41 @@ class ScannersGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.isMobile) {
-      return Column(
-        children: [
-          for (final scanner in scanners) ...[
-            ScannerCard(
-              scanner: scanner,
-              onTap: () {
-                context.push(ScannerSchedulePage.routePath, extra: scanner);
-              },
-            ),
-            const SizedBox(height: 16),
-          ],
-        ],
-      );
-    }
+    final crossAxisCount = context.responsiveValue(
+      mobile: 1,
+      tablet: 2,
+      desktop: 3,
+    );
 
-    return GridView.builder(
-      itemCount: scanners.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: context.isTablet ? 2 : 3,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        childAspectRatio: context.responsiveValue(
-          mobile: 2.4,
-          tablet: 1.65,
-          desktop: 1.7,
-        ),
-      ),
-      itemBuilder: (context, index) {
+    final spacing = context.responsiveValue(
+      mobile: 14.0,
+      tablet: 16.0,
+      desktop: 18.0,
+    );
+
+    final childAspectRatio = context.responsiveValue(
+      mobile: 1.45,
+      tablet: 1.05,
+      desktop: 1.0,
+    );
+
+    return SliverGrid(
+      delegate: SliverChildBuilderDelegate((context, index) {
         final scanner = scanners[index];
 
         return ScannerCard(
           scanner: scanner,
           onTap: () {
-            // لاحقاً: نفتح صفحة مواعيد السكنر
+            context.push(ScannerSchedulePage.routePath, extra: scanner);
           },
         );
-      },
+      }, childCount: scanners.length),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount.toInt(),
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
+        childAspectRatio: childAspectRatio,
+      ),
     );
   }
 }
